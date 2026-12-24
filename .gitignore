@@ -1,0 +1,4 @@
+.DS_Store
+.triage-cache/
+
+# screenshots/ is tracked on purpose: the captures are deck and PRD source material.

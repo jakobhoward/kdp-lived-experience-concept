@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Hosted, but deliberately not indexable: this page borrows Amazon's store grammar
+     on purpose, and it should never turn up in a search result stripped of the
+     student-concept banner below. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Rosa Delgado — author page (concept)</title>
+<meta name="description" content="What an author chooses to open up: reader-access tiers that are opt-in, tier by tier, and reversible at any time. Not an Amazon product — a student concept for Kindle Direct Publishing. Books, authors and ratings are fictional.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lived Experience — student concept, COMMLD 560 UW">
+<meta property="og:title" content="Rosa Delgado — author page, KDP collection concept">
+<meta property="og:description" content="What an author chooses to open up: reader-access tiers that are opt-in, tier by tier, and reversible at any time. Not an Amazon product — a student concept for Kindle Direct Publishing. Books, authors and ratings are fictional.">
+<meta property="og:url" content="https://jakobhoward.github.io/kdp-lived-experience-concept/author.html">
+<meta property="og:image" content="https://jakobhoward.github.io/kdp-lived-experience-concept/share/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A cream card headed STUDENT CONCEPT — Inclusive Design &amp; Product Equity (COMMLD 560), University of Washington, reading &#x27;First-person stories, in the authors&#x27; own words&#x27;, with four book covers fanned beside it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="amazon.css">
+<link rel="stylesheet" href="demobar.css">
+<link rel="stylesheet" href="i18n/i18n.css">
+<!-- Loads third, and last: viewport adaptation overrides both of the above. -->
+<link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="focus-mode.css">
+<script src="focus-mode.js"></script>
+<script src="embed-mode.js"></script>
+<style>
+  /* page-specific: author page (interface-reference.md §3) */
+  .authhead {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 0 12px; border-bottom: 1px solid var(--rule); margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .authhead .pic {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: #879596; /* neutral placeholder, identical for every author */
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 26px;
+  }
+  .authhead .btn { width: auto; padding: 6px 22px; }
+  /* logical property so the tab row hangs off the trailing edge in either direction */
+  .authhead .tabs { margin-inline-start: auto; display: flex; gap: 26px; font-size: 13px; letter-spacing: 1px; }
+  .authhead .tabs .on { font-weight: 700; border-bottom: 3px solid #2162a1; padding-bottom: 6px; }
+
+  /* This is the page's <h1>. It was a <div>, which left author.html with no h1 at
+     all — the one page in the prototype named after a person had nothing telling a
+     screen reader whose page it was. The type is unchanged. */
+  /* clamp: 32px is the largest type in the prototype and at 375px it took two lines
+     for a two-word name. Upper bound is the original. */
+  .bigname { text-align: center; font-size: clamp(23px, 5.4vw, 32px); font-weight: 700; margin: 10px 0 clamp(18px, 3vw, 26px); }
+
+  .twocol { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: start; }
+  /* REFLOW (WCAG 1.4.10), added in the accessibility pass. fr units shrink, but the
+     book card's 92px cover plus its text has a min-content width the two columns could
+     not honour below ~500px, so the page scrolled sideways at 375px and at desktop
+     zoom above 200%. One breakpoint, and the panels stack in DOM order. */
+  @media (max-width: 760px) { .twocol { grid-template-columns: 1fr; gap: 22px; } }
+
+  /* THE AUTHOR HEADER AT PHONE WIDTH. It is a flex row of [avatar, Follow, tabs],
+     with the tab group pushed to the trailing edge by margin-inline-start:auto. Once
+     it wraps, that auto margin is still shoving three tabs against the inline-end of
+     a line they now have to themselves, leaving them hanging off one corner under a
+     72px avatar. Dropping the margin and spreading them across the full line is what
+     Amazon's own author page does on a phone, and it also turns the tab row back into
+     something a thumb can hit: 26px of gap between three ~60px words becomes three
+     evenly spaced targets. The active tab keeps its 3px underline, which is the only
+     thing marking which one you are on. */
+  @media (max-width: 560px) {
+    .authhead { gap: 12px; }
+    .authhead .pic { width: 56px; height: 56px; font-size: 20px; }
+    .authhead .tabs {
+      margin-inline-start: 0;
+      width: 100%;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--rule);
+      padding-top: 10px;
+    }
+    /* The bio and Q&A prose is the page; give it back the 32px the card borders take. */
+    .biocard { padding: 12px; }
+    .bookcard { padding: 12px; gap: 12px; }
+  }
+  /* Direct child only. The access a-box inside this panel now carries its own <h2>
+     (it was an <h3> under the page heading, a skipped level), and it must keep the
+     a-box title size from amazon.css rather than the panel-heading size. */
+  .panel > h2, .qa > h2 { font-size: 19px; margin-bottom: 12px; }
+  /* MEASURE CAP. The 1.4fr prose track had no ceiling, so this page's two blocks of
+     running text — the bio, and Rosa's answers — grew wider than every other piece of
+     prose in the prototype. Measured: 88 characters per line at 760px and 99 at the
+     desktop width, against .banner p's 640px and .nodeintro's 780px. Nobody reads a
+     99-character line comfortably, and on the one page whose content is a person
+     talking, the line length is the reading experience.
+     68ch rather than a pixel value because a cap in characters holds its meaning when
+     the page is read at a larger text size, and because Chinese and Arabic set at
+     different widths from the Latin (see i18n.css). The two modules beside these —
+     the book card and the access a-box — stay uncapped: they are labelled rows, not
+     running text, and capping them would just narrow a table. */
+  .biocard, .qa { max-width: 68ch; }
+  .biocard {
+    border: 1px solid var(--rule); border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.55;
+  }
+
+  .bookcard { display: flex; gap: 14px; border: 1px solid var(--rule); border-radius: 8px; padding: 14px; }
+  .bookcard img { width: 92px; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .bookcard .t { font-size: 16px; font-weight: 700; }
+  .bookcard .orbuy { font-size: 12px; color: var(--soft); }
+
+  /* Q&A rows follow Amazon's product-question pattern: hairline-separated,
+     "Question:" / "Answer:" bold prefixes, no boxes and no accent bars. */
+  .qa { margin-top: 10px; }
+  .qa .q { border-top: 1px solid #E7E9E9; padding: 14px 0; font-size: 13px; }
+  .qa .q .line { line-height: 1.5; }
+  .qa .q .line b { font-weight: 700; }
+  .qa .q .ans { margin-top: 8px; }
+  .qa .btn { width: auto; padding: 6px 18px; }
+</style>
+</head>
+<body data-i18n-title="author.docTitle">
+
+<!-- ============================ PAGE CHROME ============================
+     ACCESSIBILITY PASS. What changed here, and why, on all five pages:
+
+     - The brand row and the store nav are one <header> banner landmark; the
+       reviewer bar above them is its own named <aside>, and it MUST stay a
+       sibling of that header, never a child. position:sticky pins an element
+       only within its parent's box, so nesting the bar in the header silently
+       killed its stickiness on every page: it left the screen with the store
+       chrome after ~120px of scroll (demobar.css, "WHAT THE STICKY LIVES OR DIES BY"). Nothing is
+       orphaned by the split — the banner is announced as complementary, with
+       a name.
+     - A skip link, off-screen until focused. There are ~12 tab stops in front
+       of the first word of content, identically on five pages.
+     - .subnav is a <nav> with an accessible name wrapping a real list. Its six
+       items stay plain text: they are inert store scenery, and the rule this
+       prototype follows is that Amazon's .btn atom becomes a real button while
+       flat text stays text (see amazon.css, "what an inert control is allowed
+       to be").
+     - The search field is readonly and its button is aria-disabled: the box is
+       reachable and announced, and says out loud that it will not search.
+     - lang="en" on the wordmarks. They are never translated, so on the Arabic
+       or Chinese rendering of this page they are a foreign-language run inside
+       the document's language (WCAG 3.1.2).
+     ==================================================================== -->
+<a class="skiplink" href="#main" data-i18n="chrome.skipToContent">Skip to main content</a>
+
+<aside class="concept-banner" aria-label="About this prototype" data-i18n-attr="aria-label:demo.bannerAria">
+  <p class="demobar-note" data-i18n-html="demo.noticeHtml"><b>Student concept, not an Amazon product.</b> Books, authors, and ratings are fictional. Nothing you enter is sent.</p>
+  <button type="button" class="demobar-pages" aria-expanded="false" aria-controls="demobar-nav" hidden><span data-i18n="demo.pages">Pages</span><span class="langpick-caret" aria-hidden="true">▾</span></button>
+  <nav class="demobar-nav" id="demobar-nav" aria-label="Prototype pages" data-i18n-attr="aria-label:demo.navAria">
+    <ol>
+      <li><a class="demobar-step" href="search.html" data-i18n="demo.step.search">Search</a></li>
+      <li><a class="demobar-step" href="browse.html" data-i18n="demo.step.category">Category</a></li>
+      <li><a class="demobar-step" href="index.html" data-i18n="demo.step.collection">Collection</a></li>
+      <li><a class="demobar-step" href="book.html" data-i18n="demo.step.book">Book</a></li>
+      <li><span class="demobar-step" aria-current="page" data-i18n="demo.step.author">Author</span></li>
+    </ol>
+    <a class="demobar-step demobar-authorview" href="author-dashboard.html" data-tour-live data-i18n="demo.authorView">Rosa’s dashboard</a>
+  </nav>
+  <div class="demobar-tools"></div>
+</aside>
+
+<header class="sitehead">
+  <div class="topnav">
+    <div class="logo" lang="en">kindle<span>store</span></div>
+    <div class="searchbar"><input value="" placeholder="Search Kindle Store" aria-label="Search Kindle Store" data-i18n-attr="placeholder:chrome.searchPlaceholder;aria-label:chrome.searchAria" readonly><button aria-label="Search" aria-disabled="true" data-i18n-attr="aria-label:chrome.searchButtonAria">🔍</button></div>
+    <!-- the language control is injected here by i18n/i18n.js, in Amazon's own locale-selector slot -->
+    <div class="acct"><span data-i18n="chrome.greeting">Hello, Reader</span><b data-i18n="chrome.account">Account &amp; Lists</b></div>
+  </div>
+  <nav class="subnav" aria-label="Store sections" data-i18n-attr="aria-label:chrome.subnavAria">
+    <ul>
+      <li data-i18n="chrome.nav.shop">Shop Books</li><li data-i18n="chrome.nav.categories">Categories</li><li data-i18n="chrome.nav.trending">New &amp; Trending</li>
+      <li data-i18n="chrome.nav.bestsellers">Best Sellers &amp; More</li><li data-i18n="chrome.nav.deals">Deals</li><li data-i18n="chrome.nav.yourbooks">Your Books</li>
+    </ul>
+  </nav>
+</header>
+
+<div class="page">
+
+<!-- MAIN LANDMARK. Everything between here and the credits was previously a bare
+     <div>, so a screen reader had no "jump to the content" target and the skip
+     link above would have had nowhere to land. <main> stays INSIDE div.page so the
+     max-width and padding are untouched, and the credits sit outside it as a
+     sibling — a <footer> whose nearest sectioning ancestor is <body>, which is what
+     makes it the contentinfo landmark rather than a generic block. -->
+<main id="main">
+  <!-- BREADCRUMB. Was a <div> of anonymous links with generated "›" separators —
+       no navigation landmark, no list, and nothing marking which item was the
+       page you are on. Now a named <nav> wrapping an <ol>, with aria-current on
+       the terminal item so the "you are here" convention that was carried only
+       by "this one is not a link" is stated programmatically too. Renders
+       identically: amazon.css keeps the same generated-chevron selector. -->
+  <nav aria-label="Breadcrumb" data-i18n-attr="aria-label:chrome.breadcrumbAria">
+    <ol class="crumbs">
+      <li><a href="#" data-i18n="crumb.store">Kindle Store</a></li>
+      <li><a href="index.html" data-i18n="collection.name">Lived Experience</a></li>
+      <li aria-current="page"><span data-i18n="author.name">Rosa Delgado</span></li>
+    </ol>
+  </nav>
+
+  <div class="authhead">
+    <div class="pic" aria-hidden="true">RD</div>
+    <button type="button" class="btn ghost" data-i18n="common.follow" aria-disabled="true">+ Follow</button>
+    <div class="tabs"><span class="on" data-i18n="author.tabHome">HOME</span><span data-i18n="author.tabAbout">ABOUT</span><span data-i18n="author.tabBooks">ALL BOOKS</span></div>
+  </div>
+
+  <h1 class="bigname" data-i18n="author.name">Rosa Delgado</h1>
+
+  <div class="twocol">
+
+    <div class="panel">
+      <h2 data-i18n="author.aboutH2">About the author</h2>
+      <div class="biocard">
+        <p data-i18n-html="author.bioHtml">Rosa Delgado was a nurse for thirty-one years, in Manila and then in Chicago. <em>The Road from Manila</em> is her first book, written in Tagalog and translated with her niece. She did not plan to be a writer; she planned to remember. She lives near her grandchildren, who are the reason the book exists.</p>
+      </div>
+
+      <!-- What today's page doesn't have: the reader→author channel, at author page level -->
+      <div class="qa">
+        <h2 data-i18n="author.qaH2">Questions readers asked Rosa</h2>
+        <div class="q">
+          <div class="line"><b data-i18n="author.qLabel">Question:</b> <span data-i18n="author.qa1.q">Did you ever think about going back for good?</span></div>
+          <div class="line ans"><b data-i18n="author.aLabel">Answer:</b> <span data-i18n="author.qa1.a">Every December for the first ten years. Then one year I noticed I was homesick in both directions, and I understood I had two homes now. That is what chapter 14 is about.</span></div>
+        </div>
+        <div class="q">
+          <div class="line"><b data-i18n="author.qLabel">Question:</b> <span data-i18n="author.qa2.q">What did writing in Tagalog first change about the book?</span></div>
+          <div class="line ans"><b data-i18n="author.aLabel">Answer:</b> <span data-i18n="author.qa2.a">Everything. Some memories only exist in the language they happened in. My niece and I argued over every sentence of the translation, and the arguing is where the book got honest.</span></div>
+        </div>
+        <!-- qa3–qa9, added 8/9. author.js folds the last three behind "Show 3 more",
+             so the page holds all nine that the counts promise. -->
+        <div class="q">
+          <div class="line"><b data-i18n="author.qLabel">Question:</b> <span data-i18n="author.qa3.q">What was the hardest part about writing this book?</span></div>
+          <div class="line ans"><b data-i18n="author.aLabel">Answer:</b> <span data-i18n="author.qa3.a">The chapter about my mother’s funeral, which I could not fly home for. I wrote it four times in Tagalog and twice in English, and my niece finally told me to stop fixing it — it is supposed to hurt. She was right, so it stayed.</span></div>
+        </div>
+        <div class="q">
+          <div class="line"><b data-i18n="author.qLabel">Question:</b> <span data-i18n="author.qa4.q">What happened to everyone after the book ends? I got attached to them.</span></div>
+          <div class="line ans"><b data-i18n="author.aLabel">Answer:</b> <span data-i18n="author.qa4.a">People ask about Lita the most. She went home to Cebu in 1994 and we still talk every Sunday. My night-shift supervisor passed away two years ago; her daughter read the book and asked me a question here, which I still cannot quite believe.</span></div>
+        </div>
+        <div class="q">
+          <div class="line"><b data-i18n="author.qLabel">Question:</b> <span data-i18n="author.qa5.q">My mother was a nurse who left home the same year you did, and she never talks about it. Did writing it down make it easier to talk about?</span></div>
+          <div class="line ans"><b data-i18n="author.aLabel">Answer:</b> <span data-i18n="author.qa5.a">For thirty years my whole answer to “what was it like” was “it was fine.” The book is the long answer. Writing it did not make talking easier — it made being asked easier. Maybe leave the first chapter where your mother will find it.</span></div>
+        </div>
+        <div class="q">
+          <div class="line"><b data-i18n="author.qLabel">Question:</b> <span data-i18n="author.qa6.q">Thank you for writing this — I read it in two nights. What should I read next if your book meant this much to me?</span></div>
+          <div class="line ans"><b data-i18n="author.aLabel">Answer:</b> <span data-i18n="author.qa6.a">Thank you for reading it. From this collection: Letters Home, because Emily typed her grandmother’s letters the way I kept my mother’s, and Coming Back Slow, because Deborah relearned writing itself and still finished — which shames every excuse I ever made about chapter three.</span></div>
+        </div>
+        <div class="q" data-qa-more>
+          <div class="line"><b data-i18n="author.qLabel">Question:</b> <span data-i18n="author.qa7.q">Do you still have the suitcase?</span></div>
+          <div class="line ans"><b data-i18n="author.aLabel">Answer:</b> <span data-i18n="author.qa7.a">Yes. My grandchildren keep their Halloween costumes in it now.</span></div>
+        </div>
+        <div class="q" data-qa-more>
+          <div class="line"><b data-i18n="author.qLabel">Question:</b> <span data-i18n="author.qa8.q">Did your niece learn anything new about you from translating it?</span></div>
+          <div class="line ans"><b data-i18n="author.aLabel">Answer:</b> <span data-i18n="author.qa8.a">That I was afraid. For forty years I had told the family that the first winter was an adventure.</span></div>
+        </div>
+        <div class="q" data-qa-more>
+          <div class="line"><b data-i18n="author.qLabel">Question:</b> <span data-i18n="author.qa9.q">Will you write another book?</span></div>
+          <div class="line ans"><b data-i18n="author.aLabel">Answer:</b> <span data-i18n="author.qa9.a">This one took me forty years to start. Ask me again in forty.</span></div>
+        </div>
+        <button type="button" class="btn ghost" id="qa-more" data-i18n="author.qaMore" hidden>Show 3 more</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 data-i18n="author.popularH2">Most popular</h2>
+      <div class="bookcard">
+        <a href="book.html"><img src="covers/typo/road-from-manila.svg" alt="Cover of The Road from Manila" data-i18n-attr="alt:author.coverAlt" width="848" height="1264" fetchpriority="high" decoding="async"></a>
+        <div>
+          <div class="t"><a href="book.html" data-i18n="author.bookTitle">The Road from Manila</a></div>
+          <div class="stars" role="img" aria-label="4.4 out of 5 stars, 214 ratings" data-i18n-attr="aria-label:author.starsAria">★★★★☆<span class="count">(<span data-i18n-num="214">214</span>)</span></div>
+          <div style="margin:6px 0"><span class="kulogo" lang="en">kindle<b>unlimited</b></span></div>
+          <div><span class="price"><span class="sym">$</span><span class="whole">0</span><span class="frac">00</span></span> <span class="orbuy" data-i18n="author.orBuy">or $4.99 to buy</span></div>
+          <div class="partof" style="margin-top:6px"><span data-i18n="common.partOf">Part of:</span> <a href="index.html" data-i18n="author.partOfValue">Lived Experience</a></div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="abox">
+          <div class="revnote" role="note"><span class="revnote-n" aria-hidden="true"></span><b data-i18n="revnote.author.1Label">The author decides.</b> <span data-i18n="revnote.author.1Body">She chooses each tier and can switch it off at any time.</span></div>
+          <h2 data-i18n="author.access.h3">How to reach Rosa</h2>
+          <div class="sub" data-i18n="author.access.sub">Rosa chooses what’s on and can change it anytime.</div>
+          <div class="tier">
+            <b data-i18n="author.access.tier1Label">Questions about the book</b> — <span class="state" data-i18n="author.access.tier1State">On</span>
+            <p data-i18n="author.access.tier1Body">9 of 14 reader questions answered.</p>
+          </div>
+          <div class="tier">
+            <b data-i18n="author.access.tier2Label">Live reader Q&amp;A</b> — <span class="state" data-i18n="author.access.tier2State">On</span>
+            <p data-i18n="author.access.tier2Body">Occasional sessions, scheduled by Rosa.</p>
+          </div>
+          <div class="note" data-i18n="author.access.note">There are no private messages, and contact details aren’t shared.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  </main>
+
+  <footer class="credits" data-i18n="common.credits">Reader Discovery team — Jakob Picciotto · Pablo Ortega · Jalen Oscar Howard · Wanting Chao</footer>
+
+</div>
+
+<script src="i18n/strings.en.js"></script>
+<script src="i18n/strings.es.js"></script>
+<script src="i18n/strings.zh.js"></script>
+<script src="i18n/strings.fil.js"></script>
+<script src="i18n/strings.ar.js"></script>
+<script src="i18n/strings.fr.js"></script>
+<script src="i18n/i18n.js"></script>
+<script src="notes.js"></script>
+<script src="demobar.js"></script>
+<script src="author.js"></script>
+
+<!-- Labels for the reviewer-notes toggle. They live here, already translated, because
+     notes.js is not allowed to build a string — see the note at the top of that file.
+     Hidden by notes.css. -->
+<div class="revnote-strings" aria-hidden="true">
+  <span data-revnote-label="show" data-i18n="demo.notesShow">Show notes</span>
+  <span data-revnote-label="hide" data-i18n="demo.notesHide">Hide notes</span>
+</div>
+</body>
+</html>

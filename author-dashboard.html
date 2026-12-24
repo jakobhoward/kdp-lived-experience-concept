@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Hosted, but deliberately not indexable: this page borrows Amazon's console grammar
+     on purpose, and it should never turn up in a search result stripped of the
+     student-concept banner below. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Rosa's reader questions — author dashboard (concept)</title>
+<meta name="description" content="The author&#x27;s side of the concept: the reader-question queue Rosa moderates, and the access tiers she controls — including off. Not an Amazon product — a student concept for Kindle Direct Publishing. The author, her readers, and every question are fictional.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lived Experience — student concept, COMMLD 560 UW">
+<meta property="og:title" content="Rosa's author dashboard — KDP collection concept">
+<meta property="og:description" content="The author&#x27;s side of the concept: the reader-question queue Rosa moderates, and the access tiers she controls — including off. Not an Amazon product — a student concept for Kindle Direct Publishing. The author, her readers, and every question are fictional.">
+<meta property="og:url" content="https://jakobhoward.github.io/kdp-lived-experience-concept/author-dashboard.html">
+<meta property="og:image" content="https://jakobhoward.github.io/kdp-lived-experience-concept/share/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A cream card headed STUDENT CONCEPT — Inclusive Design &amp; Product Equity (COMMLD 560), University of Washington, reading &#x27;First-person stories, in the authors&#x27; own words&#x27;, with four book covers fanned beside it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="amazon.css">
+<link rel="stylesheet" href="demobar.css">
+<link rel="stylesheet" href="i18n/i18n.css">
+<!-- Loads third, and last: viewport adaptation overrides both of the above. -->
+<link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="focus-mode.css">
+<script src="focus-mode.js"></script>
+<script src="embed-mode.js"></script>
+<style>
+  /* ============================ WHY THIS PAGE EXISTS ============================
+     The other half of book.html and author.html: what Rosa sees. It is reached only from
+     the prototype bar's "Rosa's dashboard" link, never from store navigation, because a
+     reader has no business in an author's console.
+
+     The dark nav is KDP's, not the Kindle Store's, so it has no search box. Everything
+     below it reuses amazon.css's atoms, because KDP's console and the store share
+     Amazon's component language.
+
+     THE NUMBERS ARE THE SAME NUMBERS. book.html and author.html both state "9 of 14
+     reader questions answered", and author.html shows the nine. This page is the ledger
+     behind that line: 14 received = 9 answered + 3 waiting + 2 deleted. If any count
+     changes, it changes in all three places. The advance-reader counts join the
+     contract: 24 invited, 21 finished, here and on book.html.
+
+     THE CONTROLS WORK, ON THIS PAGE ONLY (dashboard.js). Every action in the queue and
+     both switches reach the state they name, because those states are the content being
+     designed; nothing persists, and a reload puts all three questions back. They need
+     scripting, so they ship [hidden]; without it the page is the static ledger.
+     ============================================================================ */
+
+  /* The console's dark bar is KDP's slate, not the store's near-black — one value
+     apart on purpose, so a reviewer flipping between tabs can feel which side of
+     the counter they are on. */
+  .topnav { background: #2b3541; }
+  .topnav .acct { margin-inline-start: auto; }
+  .subnav .on { color: #fff; font-weight: 700; }
+
+  .dash-h1 { font-size: clamp(20px, 3.6vw, 26px); font-weight: 400; margin: 4px 0 4px; }
+  .dash-intro { font-size: 13px; color: var(--soft); max-width: 68ch; line-height: 1.5; }
+
+  /* The ledger strip. Numbers big, labels small — Amazon's own report-card rhythm.
+     data-i18n-num on the figures so they group per locale like every other count. */
+  .dash-summary {
+    display: flex; flex-wrap: wrap; gap: 12px 34px;
+    border: 1px solid var(--rule); border-radius: 8px;
+    padding: 12px 18px; margin: 16px 0 22px;
+  }
+  .dash-summary > div { font-size: 12px; color: var(--soft); }
+  .dash-summary b { display: block; font-size: 21px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .dash-cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 28px; align-items: start; }
+  /* REFLOW: one breakpoint, stacking in DOM order (queue, then tiers), same shape
+     as author.html's .twocol and for the same WCAG 1.4.10 reason. */
+  @media (max-width: 760px) { .dash-cols { grid-template-columns: 1fr; gap: 22px; } }
+
+  /* A question card: the reader's words at reading size, the plumbing small. */
+  .qcard {
+    border: 1px solid var(--rule); border-radius: 8px; background: #fff;
+    padding: 12px 14px; margin-top: 10px;
+  }
+  .qcard .qtext { font-size: 14px; line-height: 1.5; }
+  .qcard .meta { font-size: 12px; color: var(--soft); margin-top: 4px; }
+  .qcard .draft { border-top: 1px solid #E7E9E9; margin-top: 10px; padding-top: 8px; }
+  .dash-label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .qcard .drafttext { font-size: 13px; line-height: 1.5; }
+  .qcard .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .qcard .actions .btn { display: inline-block; width: auto; padding: 6px 18px; font-size: 12px; }
+
+  .qcard [hidden] { display: none; }   /* the flex rows above would show a view that is off */
+  .dash-note { font-size: 12px; color: var(--soft); line-height: 1.5; margin-top: 12px; }
+  .qcard .dash-note { margin-top: 6px; }
+  .qcard textarea {
+    width: 100%; font: inherit; font-size: 13px; line-height: 1.5;
+    border: 1px solid var(--rule); border-radius: 6px; padding: 8px; resize: vertical;
+  }
+  .dash-err { color: #B12704; font-weight: 700; font-size: 12px; margin-top: 4px; }
+  .dash-ask { font-size: 13px; font-weight: 700; }
+  .dash-done { font-size: 13px; line-height: 1.5; }
+  .qcard .meta:not([hidden]) ~ .dash-done { margin-top: 8px; }
+  /* A state's heading or message takes focus when it replaces the one acted in; nobody
+     clicked it, so it draws no ring. */
+  .dash-cols [tabindex="-1"]:focus { outline: none; }
+  .tierconfirm { background: var(--altbg); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 13px; }
+  .tierconfirm .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tierconfirm .btn { width: auto; padding: 6px 18px; font-size: 12px; }
+  .dash-live {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  button.btn:not([aria-disabled]), .switch { cursor: pointer; }
+
+  /* The published list: one line per question, quoting the same strings the public
+     author page renders in full — the reviewer can hold the two pages side by side
+     and watch the same sentence appear on both. */
+  .publist { list-style: none; margin-top: 8px; }
+  .publist li { border-top: 1px solid #E7E9E9; padding: 9px 0; font-size: 13px; line-height: 1.45; }
+  .publist li:first-child { border-top: 0; padding-top: 2px; }
+
+  /* The tier row grows a trailing switch. The row keeps amazon.css's .tier grammar;
+     only the control is new, and it is Amazon's own account-settings toggle shape.
+     Logical properties throughout, so the knob travels the correct way in Arabic. */
+  .tierrow { display: flex; align-items: flex-start; gap: 12px; }
+  .tierrow .tierbody { flex: 1 1 auto; min-width: 0; }
+  .switch {
+    position: relative; flex: none;
+    width: 44px; height: 24px; margin-top: 2px;
+    border: 1px solid var(--rule); border-radius: 100px;
+    background: #D5D9D9; cursor: pointer; padding: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; inset-inline-start: 2px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3);
+    transition: inset-inline-start .12s ease;
+  }
+  .switch[aria-checked="true"] { background: var(--green); border-color: var(--green); }
+  .switch[aria-checked="true"]::after { inset-inline-start: 22px; }
+  /* amazon.css's reduced-motion catch-all already zeroes the knob's transition. */
+
+</style>
+</head>
+<body data-i18n-title="dash.docTitle">
+
+<a class="skiplink" href="#main" data-i18n="chrome.skipToContent">Skip to main content</a>
+
+<aside class="concept-banner" aria-label="About this prototype" data-i18n-attr="aria-label:demo.bannerAria">
+  <p class="demobar-note" data-i18n-html="demo.noticeHtml"><b>Student concept, not an Amazon product.</b> Books, authors, and ratings are fictional. Nothing you enter is sent.</p>
+  <button type="button" class="demobar-pages" aria-expanded="false" aria-controls="demobar-nav" hidden><span data-i18n="demo.pages">Pages</span><span class="langpick-caret" aria-hidden="true">▾</span></button>
+  <nav class="demobar-nav" id="demobar-nav" aria-label="Prototype pages" data-i18n-attr="aria-label:demo.navAria">
+    <ol>
+      <li><a class="demobar-step" href="search.html" data-i18n="demo.step.search">Search</a></li>
+      <li><a class="demobar-step" href="browse.html" data-i18n="demo.step.category">Category</a></li>
+      <li><a class="demobar-step" href="index.html" data-i18n="demo.step.collection">Collection</a></li>
+      <li><a class="demobar-step" href="book.html" data-i18n="demo.step.book">Book</a></li>
+      <li><a class="demobar-step" href="author.html" data-i18n="demo.step.author">Author</a></li>
+    </ol>
+    <span class="demobar-step demobar-authorview" aria-current="page" data-i18n="demo.authorView">Rosa’s dashboard</span>
+  </nav>
+  <div class="demobar-tools"></div>
+</aside>
+
+<header class="sitehead">
+  <div class="topnav">
+    <!-- KDP's console, not the Kindle Store: kdp wordmark, no search box (see the
+         note at the top of the style block), tabs instead of departments. -->
+    <div class="logo" lang="en">kdp</div>
+    <div class="acct"><span data-i18n="dash.greeting">Hello, Rosa Delgado</span><b data-i18n="dash.account">Your Bookshelf</b></div>
+  </div>
+  <nav class="subnav" aria-label="Author console sections" data-i18n-attr="aria-label:dash.subnavAria">
+    <ul>
+      <li data-i18n="dash.nav.bookshelf">Bookshelf</li><li data-i18n="dash.nav.reports">Reports</li>
+      <li data-i18n="dash.nav.community">Community</li><li data-i18n="dash.nav.marketing">Marketing</li>
+      <li class="on" data-i18n="dash.nav.questions">Reader Questions</li>
+    </ul>
+  </nav>
+</header>
+
+<div class="page">
+
+<main id="main">
+
+  <h1 class="dash-h1" data-i18n="dash.h1">Reader questions for The Road from Manila</h1>
+  <p class="dash-intro" data-i18n="dash.intro">Answer the questions you want to. Nothing is public until you publish it.</p>
+
+  <!-- The ledger behind the "9 of 14" line on book.html and author.html.
+       14 = 9 + 3 + 2, and the three pages must never disagree. -->
+  <div class="dash-summary">
+    <div><b data-i18n-num="14">14</b><span data-i18n="dash.sum.received">received</span></div>
+    <div><b data-i18n-num="9" data-dash-count="answered">9</b><span data-i18n="dash.sum.answered">answered</span></div>
+    <div><b data-i18n-num="3" data-dash-count="pending">3</b><span data-i18n="dash.sum.pending">waiting</span></div>
+    <div><b data-i18n-num="2" data-dash-count="declined">2</b><span data-i18n="dash.sum.declined">deleted</span></div>
+  </div>
+
+  <div class="dash-cols">
+
+    <!-- ================= the queue ================= -->
+    <div class="dash-main">
+      <div class="abox" id="dash-queue">
+        <h2 data-i18n="dash.queueH2">Waiting for you</h2>
+
+        <div class="qcard" data-dash-q="draft">
+          <p class="qtext" data-i18n="dash.q1.q">What inspired you to write this?</p>
+          <p class="meta" data-i18n="dash.q1.meta">From a verified reader · Asked March 12, 2026</p>
+        </div>
+
+        <div class="qcard" data-dash-q>
+          <p class="qtext" data-i18n="dash.q2.q">What inspired you to share your story?</p>
+          <p class="meta" data-i18n="dash.q2.meta">From a verified reader · Asked March 10, 2026</p>
+        </div>
+
+        <div class="qcard" data-dash-q>
+          <p class="qtext" data-i18n="dash.q3.q">Why did you choose to write the book?</p>
+          <p class="meta" data-i18n="dash.q3.meta">From a verified reader · Asked March 8, 2026</p>
+        </div>
+
+        <p class="dash-note" id="dash-empty" data-i18n="dash.queueEmpty" hidden>You’re all caught up.</p>
+        <p class="dash-note" id="dash-off" data-i18n="dash.queueOff" hidden>Reader questions are off. Readers can’t send new ones.</p>
+      </div>
+
+      <div class="abox" style="margin-top:16px">
+        <h2 data-i18n="dash.publishedH2">Published on your author page</h2>
+        <ul class="publist" id="dash-published">
+          <li data-i18n="author.qa3.q">What was the hardest part about writing this book?</li>
+          <li data-i18n="author.qa1.q">Did you ever think about going back for good?</li>
+          <li data-i18n="author.qa6.q">Thank you for writing this — I read it in two nights. What should I read next if your book meant this much to me?</li>
+        </ul>
+        <p style="margin-top:10px; font-size:13px"><a href="author.html" data-i18n="dash.publishedLink">See your answers as readers do</a></p>
+      </div>
+    </div>
+
+    <!-- ================= the tiers ================= -->
+    <div class="dash-side">
+      <div class="abox">
+        <h2 data-i18n="dash.accessH2">Your access settings</h2>
+        <div class="sub" data-i18n="dash.accessSub">Yours to change, tier by tier. Changing a tier is never penalized.</div>
+
+        <div class="tier">
+          <div class="tierrow">
+            <div class="tierbody">
+              <b id="tier1-label" data-i18n="author.access.tier1Label">Questions about the book</b> —
+              <span class="state" id="tier1-state" data-i18n="author.access.tier1State">On</span>
+              <p data-i18n="dash.tier1Body">Each verified reader can ask one question about your book.</p>
+            </div>
+            <!-- The real control. Ships [hidden]; dashboard.js reveals and wires it.
+                 With scripting off this row degrades to author.html's static row. -->
+            <button type="button" class="switch" role="switch" aria-checked="true" hidden
+                    data-dash-tier="tier1" aria-labelledby="tier1-label"></button>
+          </div>
+          <div class="tierconfirm" id="tier1-confirm" hidden>
+            <b tabindex="-1" data-dash-focus data-i18n="dash.offH">Turn off reader questions?</b>
+            <p data-i18n="dash.offBody">Your waiting questions will be deleted. Published answers stay on your author page.</p>
+            <div class="actions">
+              <button type="button" class="btn yellow" id="tier1-off" data-i18n="dash.btnOff">Turn off</button>
+              <button type="button" class="btn ghost" id="tier1-keep" data-i18n="dash.btnKeepOn">Keep on</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tier">
+          <div class="tierrow">
+            <div class="tierbody">
+              <b id="tier2-label" data-i18n="author.access.tier2Label">Live reader Q&amp;A</b> —
+              <span class="state" id="tier2-state" data-i18n="author.access.tier2State">On</span>
+              <p data-i18n="dash.tier2Body">You schedule each session.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="true" hidden
+                    data-dash-tier="tier2" aria-labelledby="tier2-label"></button>
+          </div>
+        </div>
+
+        <div class="tier">
+          <b data-i18n="author.access.tier3Label">No access</b> —
+          <span class="state off" id="tier3-state" data-i18n="dash.tier3State">Always available</span>
+          <p data-i18n="dash.tier3Body">Turn both off anytime. Your book stays in the collection; your attestation and listing stay unchanged.</p>
+        </div>
+
+        <div class="note" data-i18n="dash.noMsgNote">There are no private messages at any tier. You can only reply to questions by publishing an answer; contact details aren’t shared.</div>
+
+      </div>
+
+      <!-- THE ADVANCE-READER SIGNAL, author's side (added 8/17). The ledger behind the
+           "24 invited · 21 finished" line on book.html — same-numbers contract as the
+           question counts above: if either number changes, it changes on both pages.
+           Display only, no controls: the round is KDP's to run and over by publication,
+           so unlike the tiers there is no live choice for a reviewer to make here. -->
+      <div class="abox" style="margin-top:16px">
+        <h2 data-i18n="dash.arc.h2">Advance readers</h2>
+        <div class="sub" data-i18n="dash.arc.sub">Run by KDP before publication</div>
+        <div class="dash-summary" style="margin:12px 0 2px">
+          <div><b data-i18n-num="24">24</b><span data-i18n="dash.arc.invited">invited</span></div>
+          <div><b data-i18n-num="21">21</b><span data-i18n="dash.arc.finished">finished the book</span></div>
+        </div>
+        <p class="dash-note" data-i18n="dash.arc.body">Your book page shows only these counts. KDP doesn’t share who the readers were, and they can’t contact you or leave reviews through this program. Taking part is optional, and skipping it is never penalized.</p>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="credits" data-i18n="common.credits">Reader Discovery team — Jakob Picciotto · Pablo Ortega · Jalen Oscar Howard · Wanting Chao</footer>
+
+</div>
+
+<p class="dash-live" id="dash-live" role="status" aria-live="polite"></p>
+
+<div class="dash-strings" hidden aria-hidden="true">
+  <span data-dash-label="on" data-i18n="author.access.tier1State">On</span>
+  <span data-dash-label="off" data-i18n="dash.stateOff">Off</span>
+  <span data-dash-label="always" data-i18n="dash.tier3State">Always available</span>
+  <span data-dash-label="saved" data-i18n="dash.liveSaved">Draft saved. It isn’t public.</span>
+  <span data-dash-label="allOff" data-i18n="dash.liveOff">Reader questions are off. Your waiting questions were deleted.</span>
+  <p id="dash-draft" data-i18n="book.ask.answeredA">My grandchildren. They asked why I keep a 1979 bus ticket in my nightstand, and the true answer was too long to say out loud. So I wrote it down. Then I kept writing.</p>
+
+  <div id="dash-views">
+    <div class="actions" data-view="open">
+      <button type="button" class="btn yellow" data-do="write" data-i18n="dash.btnAnswer">Answer</button>
+      <button type="button" class="btn ghost" data-do="decline" data-i18n="dash.btnDecline">Decline</button>
+    </div>
+    <div class="draft" data-view="draft">
+      <span class="dash-label" data-i18n="dash.draftLabel">Your draft (not published)</span>
+      <p class="drafttext"></p>
+      <div class="actions">
+        <button type="button" class="btn yellow" data-do="publish" data-i18n="dash.btnPublish">Publish question and answer</button>
+        <button type="button" class="btn ghost" data-do="write" data-i18n="dash.btnEdit">Edit draft</button>
+        <button type="button" class="btn ghost" data-do="decline" data-i18n="dash.btnDecline">Decline</button>
+      </div>
+    </div>
+    <div class="draft" data-view="write">
+      <span class="dash-label" data-i18n="dash.answerLabel">Your answer</span>
+      <textarea rows="4" data-dash-focus></textarea>
+      <p class="dash-err" data-i18n="dash.answerEmpty" hidden>Write your answer first.</p>
+      <p class="dash-note" data-i18n="dash.answerHint">Your answer and the reader’s question will appear on your author page.</p>
+      <div class="actions">
+        <button type="button" class="btn yellow" data-do="publish" data-i18n="dash.btnPublish">Publish question and answer</button>
+        <button type="button" class="btn ghost" data-do="save" data-i18n="dash.btnSave">Save draft</button>
+        <button type="button" class="btn ghost" data-do="back" data-i18n="dash.btnCancel">Cancel</button>
+      </div>
+    </div>
+    <div class="draft" data-view="decline">
+      <p class="dash-ask" tabindex="-1" data-dash-focus data-i18n="dash.declineH">Decline this question?</p>
+      <p class="dash-note" data-i18n="dash.declineBody">It will be deleted. The reader won’t be told.</p>
+      <div class="actions">
+        <button type="button" class="btn yellow" data-do="delete" data-i18n="dash.btnDeclineYes">Decline and delete</button>
+        <button type="button" class="btn ghost" data-do="back" data-i18n="dash.btnDeclineNo">Keep question</button>
+      </div>
+    </div>
+    <p class="dash-done" tabindex="-1" data-dash-focus data-view="published" data-i18n="dash.donePublished">Published. The question and your answer are now public.</p>
+    <p class="dash-done" tabindex="-1" data-dash-focus data-view="deleted" data-i18n="dash.doneDeclined">Declined. The question was deleted.</p>
+  </div>
+</div>
+
+<script src="i18n/strings.en.js"></script>
+<script src="i18n/strings.es.js"></script>
+<script src="i18n/strings.zh.js"></script>
+<script src="i18n/strings.fil.js"></script>
+<script src="i18n/strings.ar.js"></script>
+<script src="i18n/strings.fr.js"></script>
+<script src="i18n/i18n.js"></script>
+<script src="demobar.js"></script>
+<!-- After i18n.js, always: dashboard.js reveals controls i18n.js has already
+     translated, and re-keys the state words it flips — see the note in that file. -->
+<script src="dashboard.js"></script>
+
+</body>
+</html>

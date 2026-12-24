@@ -1,0 +1,201 @@
+/* Lived Experience prototype — the prototype bar.
+   Loads after amazon.css, before i18n.css.
+
+   Everything in amazon.css imitates a real store. This bar is the only chrome on the
+   page that is ours, so it keeps a file and a colour of its own. One row on a desktop:
+   the notice, the page links, the language picker. embed-mode.js sets html[data-embed]
+   inside the portfolio's tour, where the notice sits above the frame instead (see the
+   two embed rules below).
+
+   WHAT THE STICKY LIVES OR DIES BY: .concept-banner must stay a SIBLING of
+   header.sitehead, never a child. position:sticky pins an element only within its
+   parent's box, and an accessibility pass once moved the bar inside the header — it
+   then left with the store chrome on every page while sticky was still the computed
+   style. */
+
+.concept-banner {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 5px 14px;
+  background: #fff8e8;
+  border-bottom: 1px solid #e0c48a;
+  color: #5f4715;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: start;
+}
+
+/* THE COMPANION RULE. With the bar pinned, the skip link's jump to #main would land the
+   breadcrumb underneath it. demobar.js keeps --demobar-h equal to the bar's rendered
+   height; the fallback errs tall, which only lands the content a little low. Scoped to
+   the widths where the bar is sticky at all — responsive.css unsticks it at 700px and
+   down, and zeroes this margin in its short-landscape block for the same reason. */
+@media (min-width: 701px) {
+  #main { scroll-margin-top: var(--demobar-h, 60px); }
+}
+
+/* ---------- the notice ---------- */
+.demobar-note { flex: 1 1 340px; min-width: 0; margin: 0; }
+
+/* ---------- the page links ----------
+   One reader's path as an ordered list, then Rosa's dashboard, which is the other side
+   of it and so sits after the list. */
+.demobar-nav { display: flex; align-items: center; flex: none; gap: 4px 8px; }
+.demobar-nav ol {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.demobar-step {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 3px 9px;
+  border-radius: 100px;
+  border: 1px solid transparent;
+  color: #6b4f18;
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.demobar-step:hover {
+  background: rgba(224, 196, 138, .34);
+  border-color: #cfae74;
+  text-decoration: none;
+  color: #4d3910;
+}
+a.demobar-step:focus-visible,
+.demobar-pages:focus-visible { outline: 2px solid #2162a1; outline-offset: 2px; }
+.demobar-authorview { border-color: #cfae74; background: rgba(255, 255, 255, .55); }
+
+/* You-are-here: aria-current="page" in the markup, and not a link on its own page. */
+.demobar-step[aria-current="page"] {
+  background: #7a5c1f;
+  border-color: #7a5c1f;
+  color: #fff8e8;
+  font-weight: 700;
+  cursor: default;
+}
+
+/* The controls: the language picker, and (when notes.js is on) the notes toggle. */
+.demobar-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  flex: none;
+}
+
+/* ---------- narrow: the links fold behind one button ----------
+   demobar.js reveals the button; without it the links stay on show and wrap. The panel
+   is absolute, so opening it never pushes the page down. */
+.demobar-pages { display: none; }
+@media (max-width: 1040px) {
+  .concept-banner { font-size: 13px; }
+  .demobar-pages:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    min-height: 30px;
+    padding: 5px 12px;
+    font: inherit;
+    color: #6b4f18;
+    background: rgba(255, 255, 255, .6);
+    border: 1px solid #cfae74;
+    border-radius: 100px;
+    cursor: pointer;
+  }
+  .demobar-nav { flex: 0 1 auto; flex-wrap: wrap; }
+  .demobar-nav ol { flex-wrap: wrap; }
+  html:not([data-embed="guided"]) .demobar-pages:not([hidden]) + .demobar-nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline-start: 14px;
+    z-index: 41;
+    min-width: 220px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #cfae74;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .22);
+  }
+  html:not([data-embed="guided"]) .demobar-pages[aria-expanded="true"] + .demobar-nav { display: block; }
+  html:not([data-embed="guided"]) .demobar-pages:not([hidden]) + .demobar-nav ol { display: block; }
+  html:not([data-embed="guided"]) .demobar-pages:not([hidden]) + .demobar-nav .demobar-step {
+    display: flex;
+    min-height: 40px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  html:not([data-embed="guided"]) .demobar-pages:not([hidden]) + .demobar-nav .demobar-authorview { margin-top: 4px; }
+}
+@media (max-width: 600px) {
+  .demobar-note { flex-basis: 100%; }
+}
+@media (pointer: coarse) {
+  .demobar-pages:not([hidden]) { min-height: 44px; }
+  .demobar-nav .demobar-step { min-height: 44px; }
+}
+
+/* ---------- inside the portfolio's tour ----------
+   The portfolio's own notice sits right above the frame, so the bar drops its copy.
+   While the tour drives, its stops are the navigation and the page links go too. */
+html[data-embed] .demobar-note { display: none; }
+/* The frame draws a desktop page smaller than life, so the controls start larger. */
+html[data-embed] .concept-banner,
+html[data-embed] .demobar-tools .langpick-btn { font-size: 14px; }
+/* The tour's caption covers the foot of a phone's frame, so the page gets that much more
+   foot: its last panel (the question box) can then rise clear of it. */
+@media (max-width: 600px) {
+  html[data-embed="guided"] .page { padding-bottom: 200px; }
+}
+/* Handed over on a phone: the page links and the language stay in reach. */
+html[data-embed="free"] .concept-banner { position: sticky; }
+html[data-embed="guided"] .demobar-nav ol,
+html[data-embed="guided"] .demobar-pages:not([hidden]) { display: none; }
+
+/* ---------- the language picker, restyled for a light bar ----------
+   i18n.css dresses .langpick-btn for the dark nav it used to live in: white text on a
+   translucent white fill. Both disappear on cream. Overridden here rather than edited
+   there, so i18n.css keeps working unchanged if the control is ever put back. */
+.demobar-tools .langpick-btn {
+  color: #6b4f18;
+  background: rgba(255, 255, 255, .6);
+  border-color: #cfae74;
+  padding: 5px 11px;
+  font-size: 12px;
+}
+.demobar-tools .langpick-btn:hover {
+  background: #fff;
+  border-color: #7a5c1f;
+  color: #4d3910;
+}
+.demobar-tools .langpick-btn:focus-visible { outline-color: #2162a1; }
+
+/* The first-visit ring is amber-on-cream now; the yellow it used in the dark nav had
+   almost no contrast here. */
+@keyframes langpick-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(122, 92, 31, .5); }
+  55%  { box-shadow: 0 0 0 9px rgba(122, 92, 31, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(122, 92, 31, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demobar-tools .langpick-btn.is-new { border-color: #7a5c1f; border-width: 2px; }
+}
+
+/* ---------- print ----------
+   The notice is the one part that must survive on paper, so it is the one part left. */
+@media print {
+  .concept-banner { position: static; }
+  .demobar-nav, .demobar-pages, .demobar-tools { display: none !important; }
+}
